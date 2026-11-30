@@ -81,6 +81,7 @@ footer{font-size:.75rem;color:#c5c6b7;margin-top:20px}
   <section id="success">
     <h2>YEEEES! 🎉</h2>
     <div style="font-size:2.4rem" aria-hidden="true">🍲 🥄 🍅 🥕 🧅 🌶️</div>
+    <p id="mailstatus" role="status" aria-live="polite" style="font-size:.85rem;color:#e5ddcb;margin-top:14px"></p>
   </section>
   <footer>Offiziell wissenschaftlich geprüft. Von mir. Gerade eben.</footer>
 </main>
@@ -201,17 +202,35 @@ document.getElementById('yes').addEventListener('click',()=>{
  document.getElementById('date').style.display='none';
  document.getElementById('success').style.display='block';
  launchGoulash();
- // Send the YES response to the organizer via FormSubmit.
- // FormSubmit requires a one-time email activation before it will deliver messages.
+ // Send the YES response to the organizer via FormSubmit and show the actual result.
+ const mailstatus = document.getElementById('mailstatus');
+ mailstatus.textContent = 'E-Mail-Benachrichtigung wird gesendet …';
  fetch('https://formsubmit.co/ajax/kusnezow.newsletter@outlook.de', {
    method: 'POST',
    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
    body: JSON.stringify({
      subject: 'High Priority Request: Franziska hat JA gesagt ❤️',
      message: 'Franziska hat bei der Date-Einladung auf JA getippt. 🥘❤️',
-     _captcha: 'false'
+     _captcha: 'false',
+     _url: window.location.href
    })
- }).catch(() => {});
+ })
+ .then(async response => {
+   const data = await response.json();
+   // FormSubmit can return HTTP 200 even if activation is still required.
+   if (String(data.success) === 'true') {
+     mailstatus.textContent = 'Benachrichtigung erfolgreich an den Organisator übermittelt. ❤️';
+   } else {
+     mailstatus.textContent = 'E-Mail konnte nicht gesendet werden: ' +
+       (data.message || 'Unbekannte Antwort von FormSubmit') +
+       ' Bitte später erneut versuchen.';
+     console.error('FormSubmit:', data);
+   }
+ })
+ .catch(error => {
+   mailstatus.textContent = 'Verbindung zum E-Mail-Dienst fehlgeschlagen. Bitte später erneut versuchen.';
+   console.error('FormSubmit Netzwerkfehler:', error);
+ });
 });
 document.getElementById('no').addEventListener('click',()=>{
  const btn=document.getElementById('no');
