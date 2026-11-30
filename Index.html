@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17251f">
+<title>Eine wichtige Frage an Franziska …</title>
+<style>
+:root{color-scheme:dark;--cream:#fff3dc;--gold:#f3c66b;--green:#17251f;--pink:#ff8ca8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at top,#344d3e 0%,#17251f 58%,#101914 100%);color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center;align-items:center;padding:22px 14px;overflow-x:hidden}
+main{width:min(100%,520px);text-align:center;padding:clamp(20px,5vw,34px);border:1px solid #ffffff24;border-radius:28px;background:#ffffff0b;box-shadow:0 24px 80px #0006;backdrop-filter:blur(8px)}
+.kicker{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:800}
+h1{font-family:Georgia,serif;font-size:clamp(2rem,8vw,3rem);line-height:1.05;margin:12px 0 10px}
+.sub{color:#e5ddcb;margin:0 auto 24px;max-width:34ch}
+.card{background:#fffaf0;color:#253128;border-radius:22px;padding:20px 16px;margin:18px 0}
+.progress{height:7px;background:#e5dfd1;border-radius:20px;overflow:hidden;margin:0 0 16px}
+.bar{height:100%;width:0;background:#d59c37;transition:width .25s}
+.wordline{font-size:clamp(1.2rem,5vw,1.55rem);font-weight:800;min-height:2em;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px}
+.word{display:inline-block;padding:3px 7px;border-radius:8px;background:#f0e8d8;color:#8b826f;font-size:.95rem}
+.word.done{background:#dce9d9;color:#203a28}
+.question{font-weight:700;margin:14px 0 10px}
+.equation{font-size:1.8rem;font-weight:900;color:#26382d;margin:8px}
+.answerrow{display:flex;gap:9px;justify-content:center}
+input{width:120px;min-width:0;border:2px solid #d6c9ad;border-radius:12px;padding:12px;font-size:1.1rem;text-align:center;background:white;color:#1d2b22}
+button{border:0;border-radius:14px;padding:13px 18px;font-size:1rem;font-weight:850;cursor:pointer;touch-action:manipulation}
+#check{background:#263d2d;color:white}
+#feedback{min-height:1.4em;font-size:.9rem;color:#a33d38;margin-top:8px}
+#date{display:none}
+#date h2{font-family:Georgia,serif;font-size:1.7rem;margin:5px 0 8px}
+#date p{line-height:1.5}
+.actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;min-height:90px}
+#yes{background:linear-gradient(135deg,#ff9bb0,#ff668d);color:#38101c;box-shadow:0 8px 24px #ff668d44;transform-origin:center;position:relative;z-index:2}
+#no{background:#e8e1d3;color:#30372f;position:relative}
+#success{display:none;padding-top:12px}
+#success h2{font-size:2rem;color:#ffd27b}
+#success p{font-size:1.1rem;line-height:1.5}
+footer{font-size:.75rem;color:#c5c6b7;margin-top:20px}
+.piece{position:fixed;top:-50px;z-index:10;pointer-events:none;animation:fall var(--dur) linear forwards;font-size:var(--size)}
+@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(var(--spin));opacity:.15}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="lockscreen" style="position:fixed;inset:0;z-index:1000;background:radial-gradient(ellipse at top,#344d3e 0%,#17251f 58%,#101914 100%);display:flex;align-items:center;justify-content:center;padding:22px">
+  <form id="unlockform" style="width:min(100%,390px);text-align:center;padding:30px 22px;border:1px solid #ffffff24;border-radius:26px;background:#ffffff0b;box-shadow:0 24px 80px #0006">
+    <div style="font-size:2.8rem">🔐</div>
+    <h1 style="font-family:Georgia,serif;font-size:2rem;line-height:1.1;margin:12px 0">Pssst … nur für Franziska!</h1>
+    <p style="color:#e5ddcb">Diese kleine Überraschung ist passwortgeschützt. Kennst du den geheimen Zahlencode?</p>
+    <input id="passcode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-stelliger Code" aria-label="Passwort" style="width:100%;margin:12px 0;border:2px solid #d6c9ad;border-radius:12px;padding:14px;font-size:1.2rem;text-align:center;letter-spacing:.35em;background:#fff;color:#1d2b22">
+    <button type="submit" style="width:100%;background:linear-gradient(135deg,#ff9bb0,#ff668d);color:#38101c">Überraschung öffnen ❤️</button>
+    <p id="lockerror" aria-live="polite" style="min-height:1.4em;color:#ff9eae;font-size:.9rem"></p>
+  </form>
+</div>
+<main id="invitation" style="display:none">
+  <div class="kicker">Sonderausgabe · Herzensangelegenheit</div>
+  <h1>Eine wichtige Frage an Franziska..</h1>
+  <p class="sub">Bevor es losgeht: erst ein klitzekleiner Mathe-Eignungstest. Keine Sorge, Taschenrechner ist emotional erlaubt. 🤓</p>
+
+  <section class="card" id="quiz">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="wordline" id="words" style="line-height:1.9;gap:2px"></div>
+    <div class="question" id="prompt">Löse die Aufgabe und enthülle ein paar Buchstaben:</div>
+    <div class="equation" id="equation">2 + 3 = ?</div>
+    <div class="answerrow">
+      <input id="answer" type="number" inputmode="numeric" placeholder="Ergebnis" aria-label="Ergebnis">
+      <button id="check">Wort freischalten</button>
+    </div>
+    <div id="feedback" aria-live="polite"></div>
+  </section>
+
+  <section id="date">
+    <h2>Mathe-Genius erkannt. 🧠</h2>
+    <p id="fullquestion"></p>
+    <div class="actions">
+      <button id="yes">JA! ❤️</button>
+      <button id="no">Nein 🙃</button>
+    </div>
+  </section>
+
+  <section id="success">
+    <h2>YEEEES! 🎉</h2>
+    <div style="font-size:2.4rem" aria-hidden="true">🍲 🥄 🍅 🥕 🧅 🌶️</div>
+  </section>
+  <footer>Offiziell wissenschaftlich geprüft. Von mir. Gerade eben.</footer>
+</main>
+<script>
+const ACCESS_CODE = "5934";
+const lockscreen = document.getElementById('lockscreen');
+const unlockform = document.getElementById('unlockform');
+unlockform.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const entered = document.getElementById('passcode').value;
+  if (entered === ACCESS_CODE) {
+    lockscreen.style.display = 'none';
+    document.getElementById('invitation').style.display = 'block';
+  } else {
+    document.getElementById('lockerror').textContent = 'Leider falsch. Kleiner Tipp: 4 Zahlen 😉';
+    document.getElementById('passcode').value = '';
+    document.getElementById('passcode').focus();
+  }
+});
+
+const sentence = "Fakt ist, dass am Mittwoch um 19 Uhr am Frankenthaler Weihnachtsmarkt ich ganz viel Lust auf Gulaschsuppe bekommen werde und ich mich freue, wenn du meine Begleitung bei dieser Degustation bist🥘";
+const tasks = [
+ [4,3,7], [9,5,14], [12,7,19], [15,6,21], [20,7,27],
+ [18,9,27], [30,12,42], [10,9,19], [25,5,30], [16,8,24]
+];
+let index = 0;
+const words = document.getElementById('words');
+const eq = document.getElementById('equation');
+const answer = document.getElementById('answer');
+const feedback = document.getElementById('feedback');
+const bar = document.getElementById('bar');
+
+// Die Buchstaben werden über den ganzen Satz verteilt freigeschaltet,
+// nicht Wort für Wort. Leerzeichen bleiben sichtbar.
+const letterPositions = [...sentence].map((ch, i) => /[A-Za-zÄÖÜäöüß0-9]/.test(ch) ? i : -1).filter(i => i >= 0);
+let shuffledPositions = [...letterPositions];
+// Zufällige Reihenfolge über den gesamten Satz: Jede Aufgabe enthüllt
+// Buchstaben aus verschiedenen Stellen, nicht einfach von links nach rechts.
+for (let i = shuffledPositions.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [shuffledPositions[i], shuffledPositions[j]] = [shuffledPositions[j], shuffledPositions[i]];
+}
+const revealed = new Set();
+
+function renderSentence() {
+  words.innerHTML = '';
+  [...sentence].forEach((ch, i) => {
+    const span = document.createElement('span');
+    if (/[A-Za-zÄÖÜäöüß0-9]/.test(ch)) {
+      span.textContent = revealed.has(i) ? ch : '＿';
+      span.style.cssText = revealed.has(i)
+        ? 'display:inline-block;min-width:.48em;color:#203a28;font-weight:900'
+        : 'display:inline-block;min-width:.48em;color:#b9ad96;font-weight:700';
+    } else {
+      span.textContent = ch;
+      span.style.whiteSpace = 'pre';
+    }
+    words.appendChild(span);
+  });
+}
+
+function render() {
+  renderSentence();
+  bar.style.width = (index / tasks.length * 100) + '%';
+  if (index < tasks.length) {
+    const [a, b] = tasks[index];
+    eq.textContent = `${a} + ${b} = ?`;
+    document.getElementById('prompt').textContent =
+      `Aufgabe ${index + 1} von ${tasks.length}: Buchstaben-Puzzle`;
+    document.getElementById('check').textContent = 'Buchstaben enthüllen';
+    answer.value = '';
+    answer.focus();
+  } else {
+    // Letzte Enthüllung: Der vollständige Satz erscheint.
+    letterPositions.forEach(pos => revealed.add(pos));
+    renderSentence();
+    bar.style.width = '100%';
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('date').style.display = 'block';
+    document.getElementById('fullquestion').textContent = sentence;
+    startGrowing();
+  }
+}
+
+function check() {
+  if (index >= tasks.length) return;
+  const [a, b, result] = tasks[index];
+  if (Number(answer.value) === result) {
+    const remaining = shuffledPositions.filter(pos => !revealed.has(pos));
+    const countLeft = tasks.length - index;
+    const revealCount = Math.ceil(remaining.length / countLeft);
+    remaining.slice(0, revealCount).forEach(pos => revealed.add(pos));
+    shuffledPositions = shuffledPositions.filter(pos => !revealed.has(pos));
+    index++;
+    feedback.textContent = 'Richtig! Ein paar Buchstaben sind aufgeflogen. 🔎';
+    if (index === tasks.length) {
+      feedback.textContent = 'Alle Aufgaben gelöst! Die ganze Wahrheit kommt ans Licht …';
+      setTimeout(render, 650);
+    } else {
+      setTimeout(() => { feedback.textContent = ''; render(); }, 450);
+    }
+  } else {
+    feedback.textContent = 'Knapp daneben. Die Gulaschkommission glaubt an dich! 😄';
+  }
+}
+document.getElementById('check').addEventListener('click', check);
+answer.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+render();
+
+let growTimer;
+function startGrowing(){
+ let scale=1;
+ const yes=document.getElementById('yes');
+ growTimer=setInterval(()=>{scale=Math.min(scale+.045,2.4);yes.style.transform=`scale(${scale})`;},1000);
+}
+document.getElementById('yes').addEventListener('click',()=>{
+ clearInterval(growTimer);
+ document.getElementById('date').style.display='none';
+ document.getElementById('success').style.display='block';
+ launchGoulash();
+ // Send the YES response to the organizer via FormSubmit.
+ // FormSubmit requires a one-time email activation before it will deliver messages.
+ fetch('https://formsubmit.co/ajax/kusnezow.newsletter@outlook.de', {
+   method: 'POST',
+   headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+   body: JSON.stringify({
+     subject: 'High Priority Request: Franziska hat JA gesagt ❤️',
+     message: 'Franziska hat bei der Date-Einladung auf JA getippt. 🥘❤️',
+     _captcha: 'false'
+   })
+ }).catch(() => {});
+});
+document.getElementById('no').addEventListener('click',()=>{
+ const btn=document.getElementById('no');
+ const x=(Math.random()-.5)*150, y=(Math.random()-.5)*90;
+ btn.style.transform=`translate(${x}px,${y}px)`;
+ btn.textContent=['Bist du sicher? 🤨','Denk an die Suppe! 🍲','Letzte Chance! 😇'][Math.floor(Math.random()*3)];
+});
+function launchGoulash(){
+ const bits=['🍲','🥩','🥕','🧅','🥔','🌶️','✨','❤️'];
+ for(let i=0;i<95;i++){
+  const el=document.createElement('span');el.className='piece';el.textContent=bits[Math.floor(Math.random()*bits.length)];
+  el.style.left=Math.random()*100+'vw';el.style.setProperty('--dur',(2.4+Math.random()*3.5)+'s');
+  el.style.setProperty('--size',(18+Math.random()*24)+'px');el.style.setProperty('--drift',((Math.random()-.5)*260)+'px');
+  el.style.setProperty('--spin',(Math.random()*900-450)+'deg');el.style.animationDelay=(Math.random()*.9)+'s';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),7000);
+ }
+}
+</script>
+</body>
+</html>
